@@ -9,6 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const refreshBtn = document.getElementById("refresh-btn");
     const refreshIcon = document.getElementById("refresh-icon");
     const exportCsvBtn = document.getElementById("export-csv-btn");
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
     const searchInput = document.getElementById("search-input");
     const clearSearchBtn = document.getElementById("clear-search");
     const filterTabs = document.querySelectorAll(".filter-tab");
@@ -30,12 +32,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const tweetTextarea = document.getElementById("tweet-textarea");
     const charCounter = document.getElementById("char-counter");
 
+    // Theme Initialization
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light") {
+        document.body.classList.add("light-theme");
+        themeIcon.className = "fa-regular fa-moon";
+    }
+
     // Load Initial Data
     fetchReleaseNotes();
 
     // Event Listeners
     refreshBtn.addEventListener("click", fetchReleaseNotes);
     exportCsvBtn.addEventListener("click", exportToCSV);
+    
+    themeToggleBtn.addEventListener("click", () => {
+        document.body.classList.toggle("light-theme");
+        const isLight = document.body.classList.contains("light-theme");
+        themeIcon.className = isLight ? "fa-regular fa-moon" : "fa-regular fa-sun";
+        localStorage.setItem("theme", isLight ? "light" : "dark");
+    });
     
     searchInput.addEventListener("input", (e) => {
         searchQuery = e.target.value.toLowerCase().trim();

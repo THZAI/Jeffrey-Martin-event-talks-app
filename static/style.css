@@ -29,6 +29,82 @@
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Light Theme Overrides */
+body.light-theme {
+    --bg-dark: #f8fafc;
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    
+    --primary-glow: rgba(59, 130, 246, 0.08);
+    --accent-glow: rgba(139, 92, 246, 0.08);
+    
+    --color-feature-bg: rgba(16, 185, 129, 0.12);
+    --color-change-bg: rgba(245, 158, 11, 0.12);
+    --color-announcement-bg: rgba(59, 130, 246, 0.12);
+    --color-deprecation-bg: rgba(239, 68, 68, 0.12);
+    --color-default-bg: rgba(139, 92, 246, 0.12);
+}
+
+body.light-theme .search-box input {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+}
+body.light-theme .search-box input:focus {
+    background-color: #ffffff;
+}
+body.light-theme .filter-tab {
+    background: rgba(15, 23, 42, 0.03);
+    color: #475569;
+}
+body.light-theme .filter-tab.active {
+    background: rgba(15, 23, 42, 0.08);
+    border-color: rgba(15, 23, 42, 0.15);
+    color: #0f172a;
+}
+body.light-theme .tab-count {
+    background: rgba(15, 23, 42, 0.05);
+}
+body.light-theme .logo-text h1 {
+    background: linear-gradient(to right, #0f172a, #475569);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+body.light-theme .card-content code {
+    background-color: rgba(15, 23, 42, 0.05);
+    color: #e11d48;
+}
+body.light-theme .modal-card {
+    background-color: #ffffff;
+}
+body.light-theme .modal-header h3 {
+    color: #0f172a;
+}
+body.light-theme .source-preview {
+    background-color: rgba(15, 23, 42, 0.02);
+}
+body.light-theme .preview-text {
+    color: #334155;
+}
+body.light-theme .tweet-composer label {
+    color: #334155;
+}
+body.light-theme .tweet-composer textarea {
+    background-color: rgba(15, 23, 42, 0.01);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+body.light-theme .btn-secondary {
+    background: rgba(15, 23, 42, 0.04);
+    color: #334155;
+}
+body.light-theme .btn-secondary:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
