@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Elements
     const refreshBtn = document.getElementById("refresh-btn");
     const refreshIcon = document.getElementById("refresh-icon");
+    const exportCsvBtn = document.getElementById("export-csv-btn");
     const searchInput = document.getElementById("search-input");
     const clearSearchBtn = document.getElementById("clear-search");
     const filterTabs = document.querySelectorAll(".filter-tab");
@@ -34,6 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Event Listeners
     refreshBtn.addEventListener("click", fetchReleaseNotes);
+    exportCsvBtn.addEventListener("click", exportToCSV);
     
     searchInput.addEventListener("input", (e) => {
         searchQuery = e.target.value.toLowerCase().trim();
@@ -167,6 +169,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${note.content}
             </div>
             <div class="card-footer">
+                <button class="btn btn-secondary btn-sm copy-card-btn">
+                    <i class="fa-regular fa-copy"></i> <span>Copy</span>
+                </button>
                 <button class="btn btn-secondary btn-sm tweet-card-btn">
                     <i class="fa-brands fa-x-twitter"></i> <span>Tweet Update</span>
                 </button>
@@ -177,6 +182,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const triggerShare = () => openTweetModal(note);
         card.querySelector(".share-trigger").addEventListener("click", triggerShare);
         card.querySelector(".tweet-card-btn").addEventListener("click", triggerShare);
+
+        // Copy button listener
+        const copyBtn = card.querySelector(".copy-card-btn");
+        copyBtn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(note.raw_text);
+                const originalHtml = copyBtn.innerHTML;
+                copyBtn.innerHTML = `<i class="fa-solid fa-check" style="color: var(--color-feature)"></i> <span style="color: var(--color-feature)">Copied!</span>`;
+                copyBtn.disabled = true;
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalHtml;
+                    copyBtn.disabled = false;
+                }, 2000);
+            } catch (err) {
+                console.error("Failed to copy text: ", err);
+                showStatus("Failed to copy to clipboard", 3000, true);
+            }
+        });
 
         return card;
     }
@@ -299,5 +322,52 @@ document.addEventListener("DOMContentLoaded", () => {
                 statusMessage.style.display = "none";
             }, duration);
         }
+    }
+
+    function exportToCSV() {
+        // Get currently filtered notes
+        const filteredNotes = releaseNotes.filter(note => {
+            const matchesCategory = activeFilter === "all" || 
+                note.category.toLowerCase() === activeFilter.toLowerCase();
+            
+            const matchesSearch = !searchQuery || 
+                note.date.toLowerCase().includes(searchQuery) ||
+                note.category.toLowerCase().includes(searchQuery) ||
+                note.content.toLowerCase().includes(searchQuery);
+                
+            return matchesCategory && matchesSearch;
+        });
+
+        if (filteredNotes.length === 0) {
+            showStatus("No updates found to export.", 3000, true);
+            return;
+        }
+
+        // CSV Header
+        let csvContent = "Date,Category,Content,Link\n";
+
+        // CSV Rows
+        filteredNotes.forEach(note => {
+            // Escape double quotes and wrap values in quotes
+            const date = `"${note.date.replace(/"/g, '""')}"`;
+            const category = `"${note.category.replace(/"/g, '""')}"`;
+            const content = `"${note.raw_text.replace(/"/g, '""')}"`;
+            const link = `"${note.link.replace(/"/g, '""')}"`;
+            
+            csvContent += `${date},${category},${content},${link}\n`;
+        });
+
+        // Create file blob and download
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `bigquery_release_notes_${activeFilter}_${new Date().toISOString().slice(0, 10)}.csv`);
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showStatus(`Exported ${filteredNotes.length} updates to CSV!`, 3000);
     }
 });
