@@ -747,3 +747,175 @@ body {
     background-color: rgba(0, 0, 0, 0.1);
     border-radius: 0 0 20px 20px;
 }
+
+/* Date Range Filter Styles */
+.search-filter-row {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .search-filter-row {
+        flex-direction: column;
+    }
+}
+
+.date-filter-box {
+    position: relative;
+    min-width: 180px;
+}
+
+.date-select {
+    width: 100%;
+    padding: 1rem 1.5rem 1rem 2.75rem;
+    border-radius: 12px;
+    background-color: rgba(18, 22, 35, 0.5);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    outline: none;
+    backdrop-filter: blur(10px);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.date-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+    background-color: rgba(18, 22, 35, 0.8);
+}
+
+.date-icon {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    pointer-events: none;
+}
+
+/* Custom Date Inputs container */
+.custom-date-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background-color: rgba(18, 22, 35, 0.3);
+    border: 1px solid var(--border-color);
+    margin-bottom: 0.5rem;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.date-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.date-input-group label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.date-input {
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    background-color: rgba(18, 22, 35, 0.5);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    outline: none;
+    transition: var(--transition-smooth);
+}
+
+.date-input:focus {
+    border-color: var(--primary);
+    background-color: rgba(18, 22, 35, 0.8);
+}
+
+/* Sorting Dropdown Styles */
+.sort-filter-box {
+    position: relative;
+    min-width: 180px;
+}
+
+.sort-select {
+    width: 100%;
+    padding: 1rem 1.5rem 1rem 2.75rem;
+    border-radius: 12px;
+    background-color: rgba(18, 22, 35, 0.5);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    outline: none;
+    backdrop-filter: blur(10px);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.sort-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+    background-color: rgba(18, 22, 35, 0.8);
+}
+
+.sort-icon {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    pointer-events: none;
+}
+
+/* Card Collapsing and Expand button */
+.card-content {
+    transition: max-height 0.3s ease-out;
+}
+
+.card-content.collapsed {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: 4.5em; /* roughly 3 lines */
+}
+
+.expand-btn {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    margin-top: -0.5rem;
+    margin-bottom: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: var(--transition-smooth);
+    outline: none;
+}
+
+.expand-btn:hover {
+    color: #60a5fa;
+    text-decoration: underline;
+}

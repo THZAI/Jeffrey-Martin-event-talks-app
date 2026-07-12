@@ -4,6 +4,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let activeFilter = "all";
     let searchQuery = "";
     let selectedNote = null;
+    let dateFilter = "all";
+    let customStartDate = null;
+    let customEndDate = null;
+    let sortBy = "newest";
 
     // Elements
     const refreshBtn = document.getElementById("refresh-btn");
@@ -20,6 +24,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const resetFiltersBtn = document.getElementById("reset-filters-btn");
     const statusMessage = document.getElementById("status-message");
     const statusText = document.getElementById("status-text");
+
+    // Date Filter Elements
+    const dateRangeSelect = document.getElementById("date-range-select");
+    const customDateContainer = document.getElementById("custom-date-container");
+    const startDateInput = document.getElementById("start-date-input");
+    const endDateInput = document.getElementById("end-date-input");
+    const applyCustomDateBtn = document.getElementById("apply-custom-date");
+    const sortSelect = document.getElementById("sort-select");
 
     // Modal Elements
     const tweetModal = document.getElementById("tweet-modal");
@@ -76,11 +88,41 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    dateRangeSelect.addEventListener("change", (e) => {
+        dateFilter = e.target.value;
+        if (dateFilter === "custom") {
+            customDateContainer.style.display = "flex";
+        } else {
+            customDateContainer.style.display = "none";
+            renderFeed();
+        }
+    });
+
+    applyCustomDateBtn.addEventListener("click", () => {
+        customStartDate = startDateInput.value ? new Date(startDateInput.value) : null;
+        customEndDate = endDateInput.value ? new Date(endDateInput.value) : null;
+        renderFeed();
+    });
+
+    sortSelect.addEventListener("change", (e) => {
+        sortBy = e.target.value;
+        renderFeed();
+    });
+
     resetFiltersBtn.addEventListener("click", () => {
         searchInput.value = "";
         searchQuery = "";
         clearSearchBtn.style.display = "none";
         activeFilter = "all";
+        dateFilter = "all";
+        dateRangeSelect.value = "all";
+        sortBy = "newest";
+        sortSelect.value = "newest";
+        customDateContainer.style.display = "none";
+        startDateInput.value = "";
+        endDateInput.value = "";
+        customStartDate = null;
+        customEndDate = null;
         filterTabs.forEach(t => {
             t.classList.remove("active");
             if (t.dataset.filter === "all") t.classList.add("active");
@@ -134,11 +176,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function renderFeed() {
-        notesFeed.innerHTML = "";
-        
-        // Filter Notes
-        const filteredNotes = releaseNotes.filter(note => {
+    function getFilteredNotes() {
+        const filtered = releaseNotes.filter(note => {
             const matchesCategory = activeFilter === "all" || 
                 note.category.toLowerCase() === activeFilter.toLowerCase();
             
@@ -147,8 +186,67 @@ document.addEventListener("DOMContentLoaded", () => {
                 note.category.toLowerCase().includes(searchQuery) ||
                 note.content.toLowerCase().includes(searchQuery);
                 
-            return matchesCategory && matchesSearch;
+            let matchesDate = true;
+            if (dateFilter !== "all") {
+                const noteDate = new Date(note.date);
+                const now = new Date();
+                
+                // Clear hours for accurate calendar day differences
+                now.setHours(0, 0, 0, 0);
+                noteDate.setHours(0, 0, 0, 0);
+                
+                if (dateFilter === "7") {
+                    const diffTime = now - noteDate;
+                    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    matchesDate = diffDays >= 0 && diffDays <= 7;
+                } else if (dateFilter === "30") {
+                    const diffTime = now - noteDate;
+                    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    matchesDate = diffDays >= 0 && diffDays <= 30;
+                } else if (dateFilter === "90") {
+                    const diffTime = now - noteDate;
+                    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    matchesDate = diffDays >= 0 && diffDays <= 90;
+                } else if (dateFilter === "custom") {
+                    if (customStartDate) {
+                        const start = new Date(customStartDate);
+                        start.setHours(0, 0, 0, 0);
+                        matchesDate = matchesDate && (noteDate >= start);
+                    }
+                    if (customEndDate) {
+                        const end = new Date(customEndDate);
+                        end.setHours(23, 59, 59, 999);
+                        matchesDate = matchesDate && (noteDate <= end);
+                    }
+                }
+            }
+                
+            return matchesCategory && matchesSearch && matchesDate;
         });
+
+        // Apply Sorting
+        if (sortBy === "newest") {
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+        } else if (sortBy === "oldest") {
+            filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+        } else if (sortBy === "category") {
+            filtered.sort((a, b) => {
+                const catA = a.category.toLowerCase();
+                const catB = b.category.toLowerCase();
+                if (catA < catB) return -1;
+                if (catA > catB) return 1;
+                // sub-sort by date descending
+                return new Date(b.date) - new Date(a.date);
+            });
+        }
+
+        return filtered;
+    }
+
+    function renderFeed() {
+        notesFeed.innerHTML = "";
+        
+        const filteredNotes = getFilteredNotes();
 
         if (filteredNotes.length === 0) {
             emptyState.style.display = "block";
@@ -162,6 +260,15 @@ document.addEventListener("DOMContentLoaded", () => {
         filteredNotes.forEach(note => {
             const card = createCardElement(note);
             notesFeed.appendChild(card);
+            
+            // Check for overflow (after adding to DOM, when height layout is computed)
+            const contentDiv = card.querySelector(".card-content");
+            const expandBtn = card.querySelector(".expand-btn");
+            if (contentDiv.scrollHeight > contentDiv.clientHeight) {
+                expandBtn.style.display = "inline-flex";
+            } else {
+                contentDiv.classList.remove("collapsed");
+            }
         });
     }
 
@@ -170,6 +277,10 @@ document.addEventListener("DOMContentLoaded", () => {
         card.className = "release-card animate-in";
         
         const catClass = getCategoryClass(note.category);
+        const isShareSupported = !!navigator.share;
+        const shareIcon = isShareSupported ? "fa-solid fa-share-nodes" : "fa-brands fa-x-twitter";
+        const shareLabel = isShareSupported ? "Share" : "Tweet Update";
+        const shareTitle = isShareSupported ? "Share this update" : "Tweet this update";
         
         card.innerHTML = `
             <div class="card-header">
@@ -177,27 +288,63 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="badge ${catClass}">${note.category}</span>
                     <span class="release-date"><i class="fa-regular fa-calendar"></i> ${note.date}</span>
                 </div>
-                <button class="share-trigger" title="Tweet this update">
-                    <i class="fa-brands fa-x-twitter"></i>
+                <button class="share-trigger" title="${shareTitle}">
+                    <i class="${shareIcon}"></i>
                 </button>
             </div>
-            <div class="card-content">
+            <div class="card-content collapsed">
                 ${note.content}
             </div>
+            <button class="expand-btn" style="display: none;">
+                <span>Read more</span> <i class="fa-solid fa-chevron-down"></i>
+            </button>
             <div class="card-footer">
                 <button class="btn btn-secondary btn-sm copy-card-btn">
                     <i class="fa-regular fa-copy"></i> <span>Copy</span>
                 </button>
                 <button class="btn btn-secondary btn-sm tweet-card-btn">
-                    <i class="fa-brands fa-x-twitter"></i> <span>Tweet Update</span>
+                    <i class="${shareIcon}"></i> <span>${shareLabel}</span>
                 </button>
             </div>
         `;
 
-        // Event Listeners for Twitter Composer triggers
-        const triggerShare = () => openTweetModal(note);
+        // Event Listeners for Share/Twitter triggers
+        const triggerShare = async () => {
+            if (navigator.share) {
+                try {
+                    const hashtags = generateDynamicHashtags(note);
+                    await navigator.share({
+                        title: `BigQuery ${note.category} Update`,
+                        text: `🚀 BigQuery ${note.category} (${note.date}): ${note.raw_text}${hashtags}`,
+                        url: note.link
+                    });
+                } catch (err) {
+                    if (err.name !== "AbortError") {
+                        console.error("Navigator share failed, falling back to modal:", err);
+                        openTweetModal(note);
+                    }
+                }
+            } else {
+                openTweetModal(note);
+            }
+        };
         card.querySelector(".share-trigger").addEventListener("click", triggerShare);
         card.querySelector(".tweet-card-btn").addEventListener("click", triggerShare);
+
+        // Expand/Collapse Listener
+        const contentDiv = card.querySelector(".card-content");
+        const expandBtn = card.querySelector(".expand-btn");
+        expandBtn.addEventListener("click", () => {
+            const isCollapsed = contentDiv.classList.contains("collapsed");
+            if (isCollapsed) {
+                contentDiv.classList.remove("collapsed");
+                expandBtn.innerHTML = `<span>Read less</span> <i class="fa-solid fa-chevron-up"></i>`;
+            } else {
+                contentDiv.classList.add("collapsed");
+                expandBtn.innerHTML = `<span>Read more</span> <i class="fa-solid fa-chevron-down"></i>`;
+                card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        });
 
         // Copy button listener
         const copyBtn = card.querySelector(".copy-card-btn");
@@ -243,6 +390,40 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("count-deprecation").textContent = counts.deprecation;
     }
 
+    function generateDynamicHashtags(note) {
+        const text = note.raw_text.toLowerCase();
+        const tags = ["#BigQuery", "#GoogleCloud"];
+        
+        if (text.includes("bqml") || text.includes("machine learning") || text.includes("prediction") || text.includes("model")) {
+            tags.push("#BQML", "#MachineLearning");
+        }
+        if (text.includes("vector") || text.includes("embeddings") || text.includes("search")) {
+            tags.push("#VectorSearch", "#AI");
+        }
+        if (text.includes("bi engine") || text.includes("looker") || text.includes("dashboard")) {
+            tags.push("#BIEngine", "#Analytics");
+        }
+        if (text.includes("partition") || text.includes("cluster") || text.includes("performance") || text.includes("optimize")) {
+            tags.push("#Performance");
+        }
+        if (text.includes("security") || text.includes("iam") || text.includes("encryption") || text.includes("access")) {
+            tags.push("#Security");
+        }
+        if (text.includes("sql") || text.includes("query")) {
+            tags.push("#SQL");
+        }
+        if (text.includes("storage") || text.includes("lakehouse") || text.includes("table")) {
+            tags.push("#DataLake");
+        }
+        
+        // General fallback tag if we don't have enough specific ones
+        if (tags.length <= 2) {
+            tags.push("#DataEngineering");
+        }
+        
+        return "\n\n" + [...new Set(tags)].join(" ");
+    }
+
     function openTweetModal(note) {
         selectedNote = note;
         
@@ -259,7 +440,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Auto compose a tweet within character limit (280 characters)
         // Leaving space for url and hashtags
-        const hashtags = "\n\n#BigQuery #GoogleCloud";
+        const hashtags = generateDynamicHashtags(note);
         const maxTweetLength = 280 - note.link.length - hashtags.length - 12; // safety margin
         
         let cleanedContent = note.raw_text;
@@ -341,18 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function exportToCSV() {
-        // Get currently filtered notes
-        const filteredNotes = releaseNotes.filter(note => {
-            const matchesCategory = activeFilter === "all" || 
-                note.category.toLowerCase() === activeFilter.toLowerCase();
-            
-            const matchesSearch = !searchQuery || 
-                note.date.toLowerCase().includes(searchQuery) ||
-                note.category.toLowerCase().includes(searchQuery) ||
-                note.content.toLowerCase().includes(searchQuery);
-                
-            return matchesCategory && matchesSearch;
-        });
+        const filteredNotes = getFilteredNotes();
 
         if (filteredNotes.length === 0) {
             showStatus("No updates found to export.", 3000, true);

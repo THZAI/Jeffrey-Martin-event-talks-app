@@ -48,12 +48,44 @@
 
         <!-- Search and Filter Panel -->
         <section class="control-panel">
-            <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="search-input" placeholder="Search updates (e.g. Vector Search, BI Engine, BQML)...">
-                <button id="clear-search" class="clear-btn" style="display: none;">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+            <div class="search-filter-row">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search updates (e.g. Vector Search, BI Engine, BQML)...">
+                    <button id="clear-search" class="clear-btn" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="date-filter-box">
+                    <i class="fa-regular fa-calendar date-icon"></i>
+                    <select id="date-range-select" class="date-select">
+                        <option value="all">All Time</option>
+                        <option value="7">Last 7 Days</option>
+                        <option value="30">Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="custom">Custom Range...</option>
+                    </select>
+                </div>
+                <div class="sort-filter-box">
+                    <i class="fa-solid fa-arrow-down-wide-short sort-icon"></i>
+                    <select id="sort-select" class="sort-select">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="category">Group by Category</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="custom-date-container" class="custom-date-container" style="display: none;">
+                <div class="date-input-group">
+                    <label for="start-date-input">Start Date</label>
+                    <input type="date" id="start-date-input" class="date-input">
+                </div>
+                <div class="date-input-group">
+                    <label for="end-date-input">End Date</label>
+                    <input type="date" id="end-date-input" class="date-input">
+                </div>
+                <button id="apply-custom-date" class="btn btn-secondary btn-sm">Apply</button>
             </div>
             
             <div class="filter-tabs">
